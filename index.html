@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reminder clock | Nicole Charlly Matanguihan</title>
+<style>*{box-sizing:border-box}body{margin:0 auto;width:min(1060px,92%);font:16px/1.55 'Segoe UI',Arial,sans-serif;color:#113c39;background:#f6f8f6;padding:4vh 0}header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #b8cbc5;padding:0 0 20px;font-weight:600}h1{font:normal clamp(36px,5vw,60px)/1.04 Georgia;letter-spacing:-.04em;margin:44px 0 14px}p{max-width:65ch;margin:0 0 26px}a{color:#006457}section{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin:22px 0;align-items:start}article,form{border-radius:16px;padding:clamp(18px,3vw,30px);background:white;border:1px solid #d3dfda}button,input,select{color:inherit;border:1px solid #b4ccc4;border-radius:8px;padding:11px 14px;background:white;font:inherit}button{cursor:pointer;font-weight:600}button:hover{background:#ebf4ec}button.primary{background:#103b38;color:white;border:1px solid #103b38}button:disabled{opacity:.45;cursor:default}input,select{width:100%;margin:5px 0 16px}label,small,header{font-size:14px}h2{font-size:22px;margin:0 0 16px}label{font-weight:600}output{display:block;margin:12px 0 0;color:#006457}footer{padding:15px 0;color:#536965;font-size:14px}small{font-weight:600;letter-spacing:.05em}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e87948} @media(max-width:740px){section{grid-template-columns:1fr}header{font-size:13px}}
+#display{background:#103b38;color:white;border:0;padding:34px}#display.alert{background:#772e1f}time{display:block;font:clamp(58px,8vw,92px)/1.4 Consolas,monospace;letter-spacing:-.07em}#display button{background:transparent;border-color:#abc7bb;color:white}#display button:hover{background:#ffffff26}#display button:disabled{opacity:.7}#ack{background:#ffccab!important;color:#451e0d!important;width:100%;margin-bottom:18px}#status{font-size:19px}ol{padding-left:22px}li{margin:8px 0}article small{text-transform:uppercase}#log{font-variant-numeric:tabular-nums}</style>
+<header>Nicole Charlly Matanguihan <a href="https://nicole-matanguihan.endearingbull2.chatgpt.site/#demos">Portfolio</a></header><main><h1>Medicine reminder clock</h1><p>Try the alert logic from my Arduino capstone. Set a time, advance the virtual clock and acknowledge the alert. The clock moves only when you press a button.</p>
+<section><article id="display"><small id="day">Virtual clock</small><time id="clock">08:00</time><p id="status" role="status"></p><button id="ack" hidden>Acknowledge alert</button><nav><button id="step">+ 5 minutes</button><button id="jump">Jump to alert</button></nav></article>
+<form id="setup"><h2>Schedule a reminder</h2><label for="at">Reminder time</label><input type="time" required id="at" value="08:15"><nav><button class="primary" id="arm">Set reminder</button><button type="button" id="reset">Reset demo</button></nav><output id="message"></output></form></section>
+<article><h2>Event history</h2><ol id="log" aria-live="polite"></ol></article></main><footer>This interactive reconstruction uses a simulated clock. It does not send real reminders or connect to a medical device.</footer><script>
+const el=id=>document.getElementById(id)
+let now,due,ring
+const time=t=>[Math.floor(t/60)%24,t%60].map(n=>String(n).padStart(2,'0')).join(':')
+const stamp=t=>'Day '+(Math.floor(t/1440)+1)+' · '+time(t)
+function log(message){const line=document.createElement('li');line.textContent=stamp(now)+' — '+message;el('log').prepend(line)}
+function render(){
+ el('clock').textContent=time(now);el('day').textContent='Virtual clock · Day '+(Math.floor(now/1440)+1)
+ el('display').classList.toggle('alert',ring);el('ack').hidden=!ring;el('arm').disabled=ring;el('at').disabled=ring
+ el('step').disabled=ring;el('jump').disabled=ring||due===null
+ el('status').textContent=ring?'Reminder due. Please acknowledge.':due===null?'No reminder scheduled.':'Next alert · '+stamp(due)
+}
+function reset(){now=480;due=495;ring=false;el('at').value='08:15';el('log').replaceChildren();el('message').textContent='';log('Demo ready. Alert scheduled for 08:15.');render()}
+el('setup').onsubmit=e=>{e.preventDefault();if(ring)return
+ const [h,m]=el('at').value.split(':').map(Number)
+ due=now-now%1440+h*60+m;if(due<=now)due+=1440
+ log('Reminder scheduled for '+stamp(due)+'.');el('message').textContent='Scheduled for '+stamp(due);render()}
+function advance(n){if(ring)return;now+=n;if(due!==null&&now>=due){now=due;ring=true;log('Alert triggered.');el('message').textContent=''}render();if(ring)el('ack').focus()}
+el('step').onclick=()=>advance(5);el('jump').onclick=()=>advance(due-now)
+el('ack').onclick=()=>{ring=false;due=null;log('Alert acknowledged.');render();el('at').focus()}
+el('reset').onclick=reset;reset()
+</script></html>
